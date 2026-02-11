@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 Briefing Mercado Financeiro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #0f3460;
+            --highlight: #e94560;
+            --green: #00d26a;
+            --red: #ff4757;
+            --yellow: #ffa502;
+            --text: #ffffff;
+            --text-muted: #a0a0a0;
+            --card-bg: rgba(255,255,255,0.05);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 50%, var(--accent) 100%);
+            min-height: 100vh;
+            color: var(--text);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 30px;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #fff, var(--highlight));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .date-display {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+        }
+        
+        .market-ticker {
+            background: rgba(0,0,0,0.3);
+            padding: 15px 0;
+            overflow: hidden;
+            margin-bottom: 30px;
+            border-radius: 10px;
+        }
+        
+        .ticker-content {
+            display: flex;
+            animation: scroll 30s linear infinite;
+            gap: 50px;
+        }
+        
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        
+        .ticker-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+        }
+        
+        .ticker-item .name {
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+        
+        .ticker-item .value {
+            font-weight: 700;
+        }
+        
+        .ticker-item .change {
+            font-size: 0.85rem;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+        
+        .change.up { background: var(--green); color: #000; }
+        .change.down { background: var(--red); color: #fff; }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .card-header i {
+            font-size: 1.5rem;
+            color: var(--highlight);
+        }
+        
+        .card-header h2 {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .news-item {
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .news-item:last-child {
+            border-bottom: none;
+        }
+        
+        .news-item h3 {
+            font-size: 0.95rem;
+            font-weight: 500;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        
+        .news-item .meta {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        
+        .news-item .source {
+            background: var(--accent);
+            padding: 3px 10px;
+            border-radius: 20px;
+        }
+        
+        .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .tag.bank { background: #3498db; }
+        .tag.fintech { background: #9b59b6; }
+        .tag.fidc { background: #e67e22; }
+        .tag.gestora { background: #1abc9c; }
+        .tag.securitizadora { background: #e74c3c; }
+        
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .stat-box {
+            background: rgba(0,0,0,0.2);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-box .label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+        
+        .stat-box .value {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+        
+        .agenda-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .agenda-time {
+            background: var(--highlight);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            min-width: 60px;
+            text-align: center;
+        }
+        
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        
+        .player-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+        }
+        
+        .player-card {
+            background: rgba(0,0,0,0.2);
+            padding: 20px 15px;
+            border-radius: 12px;
+            text-align: center;
+            transition: background 0.3s;
+        }
+        
+        .player-card:hover {
+            background: rgba(0,0,0,0.4);
+        }
+        
+        .player-card .icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .player-card .name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .player-card .type {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            margin-top: 30px;
+        }
+        
+        .refresh-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--highlight);
+            color: white;
+            border: none;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(233, 69, 96, 0.4);
+            transition: transform 0.3s;
+        }
+        
+        .refresh-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stat-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255,255,255,0.1);
+            border-top-color: var(--highlight);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Briefing Mercado Financeiro</h1>
+            <p class="date-display" id="currentDate"></p>
+        </header>
+        
+        <!-- Market Ticker -->
+        <div class="market-ticker">
+            <div class="ticker-content" id="tickerContent">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+        
+        <div class="grid">
+            <!-- Cenário Macro -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-chart-line"></i>
+                    <h2>Cenário Macro</h2>
+                </div>
+                <div class="stat-grid">
+                    <div class="stat-box">
+                        <div class="label">SELIC</div>
+                        <div class="value">13,25%</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="label">IPCA 12m</div>
+                        <div class="value">4,56%</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="label">Dólar</div>
+                        <div class="value">R$ 5,78</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="label">Euro</div>
+                        <div class="value">R$ 6,02</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Bolsas -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-globe"></i>
+                    <h2>Bolsas Globais</h2>
+                </div>
+                <div class="stat-grid">
+                    <div class="stat-box">
+                        <div class="label">IBOVESPA</div>
+                        <div class="value" style="color: var(--green)">126.458</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="label">S&P 500</div>
+                        <div class="value" style="color: var(--green)">6.089</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="label">NASDAQ</div>
+                        <div class="value" style="color: var(--red)">19.745</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="label">DAX</div>
+                        <div class="value" style="color: var(--green)">21.912</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Bancos -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-university"></i>
+                    <h2>Bancos</h2>
+                </div>
+                <div class="news-item">
+                    <h3>Itaú fecha 2025 com lucro recorde de R$ 46,8 bilhões</h3>
+                    <div class="meta">
+                        <span class="source">Folha</span>
+                        <span><i class="far fa-clock"></i> Hoje</span>
+                    </div>
+                </div>
+                <div class="news-item">
+                    <h3>Bradesco registra lucro de R$ 6,5 bi no 4T25 e supera expectativas</h3>
+                    <div class="meta">
+                        <span class="source">Valor</span>
+                        <span><i class="far fa-clock"></i> 5 dias</span>
+                    </div>
+                </div>
+                <div class="news-item">
+                    <h3>BB sofre com inadimplência no agro e revisa guidance</h3>
+                    <div class="meta">
+                        <span class="source">Estadão</span>
+                        <span><i class="far fa-clock"></i> 1 semana</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- FIDCs e Securitizadoras -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <h2>FIDCs & Securitizadoras</h2>
+                </div>
+                <div class="news-item">
+                    <h3>FIDCs consolidam protagonismo em 2025 com recorde de captação</h3>
+                    <div class="meta">
+                        <span class="source">Brazil Economy</span>
+                        <span><i class="far fa-clock"></i> Dez/25</span>
+                    </div>
+                </div>
+                <div class="news-item">
+                    <h3>Mercado de Recebíveis conclui FIDC próprio de R$ 150M</h3>
+                    <div class="meta">
+                        <span class="source">Startups</span>
+                        <span><i class="far fa-clock"></i> Nov/25</span>
+                    </div>
+                </div>
+                <div class="news-item">
+                    <h3>Emissões de FIDCs somam R$ 933,5 bi desde 2018</h3>
+                    <div class="meta">
+                        <span class="source">Estadão</span>
+                        <span><i class="far fa-clock"></i> Out/25</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Fintechs -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-mobile-alt"></i>
+                    <h2>Fintechs</h2>
+                </div>
+                <div class="news-item">
+                    <h3>Nubank atinge 100 milhões de clientes no Brasil</h3>
+                    <div class="meta">
+                        <span class="source">TechCrunch</span>
+                        <span><i class="far fa-clock"></i> Recente</span>
+                    </div>
+                </div>
+                <div class="news-item">
+                    <h3>Catálise abre FIDC tokenizado de R$ 100 milhões</h3>
+                    <div class="meta">
+                        <span class="source">Valor</span>
+                        <span><i class="far fa-clock"></i> Mai/25</span>
+                    </div>
+                </div>
+                <div class="news-item">
+                    <h3>Open Finance avança: 46 milhões de consentimentos ativos</h3>
+                    <div class="meta">
+                        <span class="source">BC</span>
+                        <span><i class="far fa-clock"></i> 2025</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Gestoras -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-briefcase"></i>
+                    <h2>Gestoras</h2>
+                </div>
+                <div class="news-item">
+                    <h3>Indústria de fundos atinge R$ 9 trilhões em patrimônio</h3>
+                    <div class="meta">
+                        <span class="source">ANBIMA</span>
+                        <span><i class="far fa-clock"></i> 2025</span>
+                    </div>
+                </div>
+                <div class="news-item">
+                    <h3>Captação líquida de fundos de renda fixa bate recorde</h3>
+                    <div class="meta">
+                        <span class="source">Valor</span>
+                        <span><i class="far fa-clock"></i> Recente</span>
+                    </div>
+                </div>
+                <div class="news-item">
+                    <h3>Verde Asset anuncia novo fundo de crédito privado</h3>
+                    <div class="meta">
+                        <span class="source">InfoMoney</span>
+                        <span><i class="far fa-clock"></i> 2025</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Agenda do Dia -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-calendar-alt"></i>
+                    <h2>Agenda do Dia</h2>
+                </div>
+                <div class="agenda-item">
+                    <span class="agenda-time">09:00</span>
+                    <span>IBC-Br (Prévia do PIB) - Dezembro</span>
+                </div>
+                <div class="agenda-item">
+                    <span class="agenda-time">10:30</span>
+                    <span>CPI EUA - Inflação Janeiro</span>
+                </div>
+                <div class="agenda-item">
+                    <span class="agenda-time">14:30</span>
+                    <span>Balança Comercial Semanal</span>
+                </div>
+                <div class="agenda-item">
+                    <span class="agenda-time">18:00</span>
+                    <span>Resultados: Via, Hapvida</span>
+                </div>
+            </div>
+            
+            <!-- Commodities -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-oil-can"></i>
+                    <h2>Commodities</h2>
+                </div>
+                <div class="stat-grid">
+                    <div class="stat-box">
+                        <div class="label">Petróleo Brent</div>
+                        <div class="value">US$ 76,42</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="label">Minério de Ferro</div>
+                        <div class="value">US$ 106,80</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="label">Ouro</div>
+                        <div class="value">US$ 2.912</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="label">Soja (Chicago)</div>
+                        <div class="value">US$ 10,32</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Players do Mercado -->
+            <div class="card full-width">
+                <div class="card-header">
+                    <i class="fas fa-building"></i>
+                    <h2>Principais Players</h2>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <span class="tag bank">Bancos</span>
+                    <span class="tag fintech">Fintechs</span>
+                    <span class="tag fidc">FIDCs</span>
+                    <span class="tag gestora">Gestoras</span>
+                    <span class="tag securitizadora">Securitizadoras</span>
+                </div>
+                <div class="player-grid">
+                    <div class="player-card">
+                        <div class="icon">🏦</div>
+                        <div class="name">Itaú Unibanco</div>
+                        <div class="type">Banco</div>
+                    </div>
+                    <div class="player-card">
+                        <div class="icon">🏦</div>
+                        <div class="name">Bradesco</div>
+                        <div class="type">Banco</div>
+                    </div>
+                    <div class="player-card">
+                        <div class="icon">🏦</div>
+                        <div class="name">Santander</div>
+                        <div class="type">Banco</div>
+                    </div>
+                    <div class="player-card">
+                        <div class="icon">🏦</div>
+                        <div class="name">Banco do Brasil</div>
+                        <div class="type">Banco</div>
+                    </div>
+                    <div class="player-card">
+                        <div class="icon">💜</div>
+                        <div class="name">Nubank</div>
+                        <div class="type">Fintech</div>
+                    </div>
+                    <div class="player-card">
+                        <div class="icon">🟢</div>
+                        <div class="name">PicPay</div>
+                        <div class="type">Fintech</div>
+                    </div>
+                    <div class="player-card">
+                        <div class="icon">🔶</div>
+                        <div class="name">Inter</div>
+                        <div class="type">Banco Digital</div>
+                    </div>
+                    <div class="player-card">
+                        <div class="icon">📊</div>
+                        <div class="name">BTG Pactual</div>
+                        <div class="type">Banco/Gestora</div>
+                    </div>
+                    <div class="player-card">
+                        <div class="icon">💼</div>
+                        <div class="name">XP Inc</div>
+                        <div class="type">Corretora</div>
+                    </div>
+                    <div class="player-card">
+                        <div class="icon">📈</div>
+                        <div class="name">Verde Asset</div>
+                        <div class="type">Gestora</div>
+                    </div>
+                    <div class="player-card">
+                        <div class="icon">📈</div>
+                        <div class="name">SPX Capital</div>
+                        <div class="type">Gestora</div>
+                    </div>
+                    <div class="player-card">
+                        <div class="icon">📄</div>
+                        <div class="name">Oliveira Trust</div>
+                        <div class="type">Securitizadora</div>
+                    </div>
+                    <div class="player-card">
+                        <div class="icon">📄</div>
+                        <div class="name">OPEA</div>
+                        <div class="type">Securitizadora</div>
+                    </div>
+                    <div class="player-card">
+                        <div class="icon">📄</div>
+                        <div class="name">True</div>
+                        <div class="type">Securitizadora</div>
+                    </div>
+                    <div class="player-card">
+                        <div class="icon">🔗</div>
+                        <div class="name">Liqi</div>
+                        <div class="type">Tokenização</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>🐺 Briefing gerado por Lobo | Atualizado em <span id="updateTime"></span></p>
+            <p style="margin-top: 10px;">Dados ilustrativos. Consulte fontes oficiais para decisões de investimento.</p>
+        </footer>
+    </div>
+    
+    <button class="refresh-btn" onclick="location.reload()">
+        <i class="fas fa-sync-alt"></i>
+    </button>
+    
+    <script>
+        // Data atual
+        const now = new Date();
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('currentDate').textContent = now.toLocaleDateString('pt-BR', options);
+        document.getElementById('updateTime').textContent = now.toLocaleTimeString('pt-BR');
+        
+        // Ticker data
+        const tickerData = [
+            { name: 'IBOV', value: '126.458', change: '+0,82%', up: true },
+            { name: 'PETR4', value: 'R$ 38,42', change: '+1,2%', up: true },
+            { name: 'VALE3', value: 'R$ 54,18', change: '-0,5%', up: false },
+            { name: 'ITUB4', value: 'R$ 32,90', change: '+0,9%', up: true },
+            { name: 'BBDC4', value: 'R$ 12,45', change: '+2,1%', up: true },
+            { name: 'BBAS3', value: 'R$ 26,78', change: '-1,3%', up: false },
+            { name: 'WEGE3', value: 'R$ 52,30', change: '+0,4%', up: true },
+            { name: 'Dólar', value: 'R$ 5,78', change: '-0,3%', up: false },
+            { name: 'Bitcoin', value: 'US$ 97.420', change: '+2,8%', up: true },
+        ];
+        
+        // Duplicate for seamless scroll
+        const tickerContent = document.getElementById('tickerContent');
+        const allData = [...tickerData, ...tickerData];
+        
+        allData.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'ticker-item';
+            div.innerHTML = `
+                <span class="name">${item.name}</span>
+                <span class="value">${item.value}</span>
+                <span class="change ${item.up ? 'up' : 'down'}">${item.change}</span>
+            `;
+            tickerContent.appendChild(div);
+        });
+    </script>
+</body>
+</html>
